@@ -343,20 +343,30 @@ Configure Model Context Protocol (MCP) servers. Each key under `mcp` is the serv
 
 ```yaml
 mcp:
-  github:
+  github:                      # local (type: stdio, the default)
     command: npx
     args: ["-y", "@modelcontextprotocol/server-github"]
     env:
       GITHUB_TOKEN: "${GITHUB_TOKEN}"
     enabled: true
+  linear:                      # remote
+    type: http
+    url: https://mcp.linear.app/mcp
+    headers:
+      Authorization: "Bearer ${LINEAR_API_KEY}"
 ```
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `command` | string | *(required)* | Executable to launch the MCP server |
-| `args` | list | `[]` | Arguments passed to the command |
-| `env` | map | `{}` | Environment variables for this server process |
-| `enabled` | boolean | `true` | Whether this server is active |
+| `type` | string | `stdio` | `stdio` (local command), `http` (remote, Streamable HTTP), or `sse` (remote, HTTP + Server-Sent Events) |
+| `command` | string | *(required for `stdio`)* | Executable to launch the MCP server |
+| `args` | list | `[]` | Arguments passed to the command (`stdio` only) |
+| `env` | map | `{}` | Environment variables for this server process (`stdio` only) |
+| `url` | string | *(required for `http`/`sse`)* | Server endpoint, `https://` or `http://` |
+| `headers` | map | `{}` | HTTP headers sent with every request (`http`/`sse` only) |
+| `enabled` | boolean | `true` | Whether this server is active; a disabled server is left out of every agent's config |
+
+Fields that don't fit the `type` are rejected. `${VAR}` in `env`, `headers`, and `url` is filled in from the host environment when the variable is set and left as written otherwise. Codex, Goose, and OpenCode skip `sse` servers. See [MCP Servers](../agents/mcp-servers.md) for each agent's format.
 
 Per-sandbox MCP servers are **merged** with defaults. If both define a server with the same name, the per-sandbox version takes precedence.
 

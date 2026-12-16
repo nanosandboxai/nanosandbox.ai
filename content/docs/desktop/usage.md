@@ -741,7 +741,28 @@ matching setting and highlights it. Everything you change is saved at once in
   and cursor (changes apply to open terminals right away).
 - **Keyboard shortcuts** — change any app shortcut (see
   [Keyboard shortcuts](#keyboard-shortcuts)).
-- **About** — the version, runtime version, licence and links.
+- **About** — updates (see [Updates](#updates)), the version, runtime version, licence and links.
+
+## Updates
+
+Settings → About → **Updates** shows whether a newer Nanosandbox exists.
+The app checks at launch and every 12 hours (turn off **Check for updates
+automatically** to stop it), and **Check now** checks at once.
+
+- **macOS app, Linux AppImage.** A new version downloads in the background
+  and its signature is checked. You then get one notification,
+  *Nanosandbox X is ready*, and the Updates card offers **Restart to
+  update** (with *What's new*). Nothing restarts on its own. Turn on
+  **Install when I quit** to install a downloaded update whenever you quit.
+- **Linux `.deb`** (or an app in a folder you can't write to). The app only
+  tells you that a new version is available and shows the command that
+  installs it, with **Copy**.
+- **Your sandboxes keep running** across the restart. The new version
+  installs its own runtime next to the old one, shows *Updating
+  Nanosandbox* on its startup screen, and removes the old runtime once no
+  sandbox uses it.
+
+A build made from source has updates off and says so in the same place.
 
 ## After a restart
 

@@ -40,6 +40,12 @@ curl -fsSL https://github.com/nanosandboxai/nanosandbox/releases/latest/download
 `$NANOSB_HOME/desktop`, `0` keeps it, without asking). See
 [Installation](../getting-started/installation.md#cli-and-desktop-app-side-by-side).
 
+## Desktop app
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NANOSB_UPDATE_URL` | the `desktop-stable` release's `latest.json` | Where the app looks for updates (a test manifest). Release builds accept `https://` only, and every download is still checked against the update key built into the app. |
+
 ## Runtime and CLI
 
 | Variable | Default | Description |

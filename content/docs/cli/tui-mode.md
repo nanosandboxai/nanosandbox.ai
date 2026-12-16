@@ -31,6 +31,33 @@ nanosb --config my-config.yml
 nanosb --sandbox claude
 ```
 
+## Start-up checks
+
+Before it opens, the TUI runs the same checks as
+[`nanosb doctor`](../troubleshooting/doctor-command.md): the platform and its
+virtualization (Hypervisor.framework, or a `/dev/kvm` you can read and write),
+libkrunfw, gvproxy, the guest exec agent and the hypervisor entitlement. It
+prints one line per check, `[v]` passed, `[!]` warning, `[x]` failed, with the
+fix and the exact command under any check that did not pass:
+
+```text
+Checking runtime prerequisites...
+
+  [v] Platform: Linux x86_64
+  [x] KVM Device: You cannot read and write /dev/kvm, so sandboxes cannot start.
+      Fix: Add yourself to the kvm group with this command, then log out and back in.
+      sudo usermod -aG kvm $USER
+  [v] libkrunfw Kernel Firmware: found (libkrunfw.so.5)
+  [v] gvproxy: available (full outbound networking)
+  [v] Guest agent: found (/home/you/.nanosandbox/guest-bin/exec-agent)
+
+Cannot start the TUI: fix the failed checks above.
+Run 'nanosb doctor' for full details.
+```
+
+A failed check stops the TUI before it opens. Warnings (for example a missing
+gvproxy) are shown and the TUI still starts (`Ready. Starting TUI...`).
+
 ## Agent Tabs
 
 Each sandbox is shown as an **agent tab**. A horizontal tab strip runs across the top of the main area — one tab per sandbox, labelled with a status dot and the agent name — and the active tab's panel fills the area below it. The sandbox sidebar stays docked on the right.
@@ -174,7 +201,9 @@ Behavior notes:
 
 ### Prerequisite validation
 
-`/add` validates that the agent has the credentials it needs **before** it
+Two checks run before an agent gets a panel. The host and runtime-file checks
+run once, before the TUI opens (see [Start-up checks](#start-up-checks)): a
+failed one stops the TUI. Then, for each agent, `/add` validates that the agent has the credentials it needs **before** it
 creates the sandbox. This avoids the common failure mode where the agent boots
 and immediately exits with code 1 — for example Goose prints
 `No provider configured. Run 'goose configure' first.` and exits 1, which the

@@ -247,6 +247,12 @@ Check runtime prerequisites.
 nanosb doctor
 ```
 
+Checks the platform and its virtualization (Hypervisor.framework or
+`/dev/kvm`), libkrunfw, gvproxy, the guest exec agent and the hypervisor
+entitlement, then lists the CLI and desktop app installations. A failed check
+prints its fix and the exact command. The TUI and the desktop app run the same
+checks before they start.
+
 Exits non-zero when a required check fails, so it can be wired into CI. Use
 `--format json` for machine-readable output. See
 [Doctor Command](../troubleshooting/doctor-command.md).

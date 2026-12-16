@@ -8,12 +8,37 @@ order: 6
 
 | Variable | Default | Description |
 |---|---|---|
-| `NANOSANDBOX_HOME` | `~/.nanosandbox` | Installer base directory. |
-| `INSTALL_DIR` | `$NANOSANDBOX_HOME/bin` | Where the `nanosb` binary is placed. |
+| `NANOSB_HOME` | `~/.nanosandbox` | Where everything is installed (`bin/`, `libs/`, `guest-bin/`). `NANOSANDBOX_HOME` is still accepted as an alias; when both are set, `NANOSB_HOME` wins. |
 | `NANOSB_VERSION` | `latest` | CLI version to install (a tag without the `v`). |
 | `DEPS_VERSION` | `latest` | Runtime-deps version (libkrunfw + gvproxy). |
 | `NANOSB_BINARY` | *(none)* | Local `nanosb` binary to install instead of downloading. |
 | `NANOSB_EXEC_AGENT` | *(none)* | Local `exec-agent` binary to install instead of downloading. |
+
+`uninstall.sh` reads `NANOSB_HOME` (or `NANOSANDBOX_HOME`) the same way, plus
+`KEEP_DEPS=1` (keep libkrunfw and gvproxy) and `PURGE_DATA=1` (remove the data
+in `NANOSB_HOME` without asking; the desktop app's `desktop/` folder is kept).
+Set a variable for `bash`, not for `curl`:
+
+```bash
+curl -fsSL https://github.com/nanosandboxai/nanosandbox/releases/latest/download/install.sh | NANOSB_HOME=/opt/nanosandbox bash
+```
+
+> Before 0.4.0 the scripts read only `NANOSANDBOX_HOME`. A custom-home install
+> made that way is where the runtime does not look: set `NANOSB_HOME` to that
+> folder, or install again.
+
+## Desktop installer (`install-desktop.sh`)
+
+| Variable | Default | Description |
+|---|---|---|
+| `NANOSB_VERSION` | latest release | App version to install, with or without a leading `v`. |
+| `NANOSB_DESKTOP_APPS_DIR` | `/Applications`, else `~/Applications` | macOS: folder to install `Nanosandbox.app` into. |
+| `NANOSB_DESKTOP_FORMAT` | `appimage` | Linux: `appimage` or `deb`. |
+
+`uninstall-desktop.sh` reads `NANOSB_HOME` (or `NANOSANDBOX_HOME`) and
+`PURGE_DESKTOP_DATA` (`1` removes the app's own data in
+`$NANOSB_HOME/desktop`, `0` keeps it, without asking). See
+[Installation](../getting-started/installation.md#cli-and-desktop-app-side-by-side).
 
 ## Runtime and CLI
 
@@ -24,7 +49,24 @@ order: 6
 | `NANOSB_BINARY_PATH` | current executable | `nanosb` binary used to spawn the supervisor. |
 | `NANOSB_REGISTRY_PATH` | `~/.nanosandbox/registries` | Agents/registry directory; falls back to a sibling `../registries`. |
 | `NANOSB_GUEST_BIN_DIR` | `$NANOSB_HOME/guest-bin` | Directory holding the guest `exec-agent`. |
+| `NANOSB_RUNTIME_DIR` | *(unset)* | One runtime installation's own folder, with `bin/`, `libs/` and `guest-bin/`. See [Runtime folder](#runtime-folder-nanosb_runtime_dir). |
 | `NANOSB_BOOT_ENV` | *(internal)* | JSON boot-env payload set by the deploy planner; do not set. |
+
+### Runtime folder (`NANOSB_RUNTIME_DIR`)
+
+`NANOSB_RUNTIME_DIR` names a folder that holds a complete runtime:
+`bin/gvproxy`, `libs/libkrunfw*` with the `libkrunfw.docker-netfilter` marker,
+and `guest-bin/exec-agent`. When it is set to an existing absolute folder, the
+runtime helper, every sandbox supervisor and `nanosb doctor` take gvproxy,
+libkrunfw, the guest exec agent and the netfilter marker **only** from it:
+gvproxy is not looked up on `PATH`, libkrunfw is loaded from `<dir>/libs`, and
+the exec agent comes from `<dir>/guest-bin` unless `NANOSB_GUEST_BIN_DIR` is
+set. Supervisors inherit it from the process that starts them.
+
+When it is unset, the earlier lookups apply (`NANOSB_HOME`, `PATH` and the
+system folders). The desktop app sets it to its own runtime folder for its
+helper, so it never uses the CLI's files. The `nanosb` CLI, the cloud node
+agent and the containerd shim leave it unset; you do not need to set it.
 
 ## Admission control
 
@@ -66,8 +108,9 @@ See [SDK Runtime](../sdk/runtime.md) for the provisioning flow.
 
 ## Notes
 
-- `NANOSANDBOX_HOME` is the installer base; `NANOSB_HOME` is the runtime state
-  root. Both default to `~/.nanosandbox`.
+- `NANOSB_HOME` is both the install root and the runtime state root (default
+  `~/.nanosandbox`). `NANOSANDBOX_HOME` is only an alias the install scripts
+  still accept.
 - Provider API keys (for example `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) are
   passed as sandbox environment variables, not read by nanosb itself. See
   [Agents Overview](../agents/overview.md).

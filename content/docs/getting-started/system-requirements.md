@@ -60,21 +60,21 @@ The following environment variables can be used to configure installation and ru
 | Variable           | Description                                          | Default           |
 | ------------------ | ---------------------------------------------------- | ----------------- |
 | `NANOSB_VERSION`   | Pin a specific CLI version for the installer script  | `latest`          |
-| `INSTALL_DIR`      | Override the binary installation directory            | `~/.nanosandbox/bin` |
+| `NANOSB_HOME`      | Install root (binaries in `bin/`) and runtime state   | `~/.nanosandbox`  |
 
 See [Environment Variables](../cli/environment.md) for the full list, including
-`NANOSANDBOX_HOME`, `DEPS_VERSION`, `NANOSB_BINARY`, and `NANOSB_EXEC_AGENT`.
+`DEPS_VERSION`, `NANOSB_BINARY`, and `NANOSB_EXEC_AGENT`.
 
 ### Examples
 
 Install a specific version:
 
 ```bash
-NANOSB_VERSION=0.3.0 curl -fsSL https://github.com/nanosandboxai/nanosandbox/releases/latest/download/install.sh | bash
+curl -fsSL https://github.com/nanosandboxai/nanosandbox/releases/latest/download/install.sh | NANOSB_VERSION=0.3.0 bash
 ```
 
 Install to a custom directory:
 
 ```bash
-INSTALL_DIR=/usr/local/bin curl -fsSL https://github.com/nanosandboxai/nanosandbox/releases/latest/download/install.sh | bash
+curl -fsSL https://github.com/nanosandboxai/nanosandbox/releases/latest/download/install.sh | NANOSB_HOME=/opt/nanosandbox bash
 ```
